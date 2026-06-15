@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kirvalidze family</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: rgb(244, 241, 234);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .blocks-container {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        .block {
+            display: block;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), 
+                        transform 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .block.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .block-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: none;
+        }
+
+        .full-width-wave {
+            background-color: rgb(155, 169, 152);
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), 
+                        transform 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .full-width-wave.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .wave-top, .wave-bottom {
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+
+        .wave-top svg, .wave-bottom svg {
+            display: block;
+            width: 100%;
+            height: 20px;
+        }
+
+        .wave-bottom {
+            transform: rotate(180deg);
+        }
+
+        .wave-content {
+            width: 100%;
+        }
+
+        .clickable-image {
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        .clickable-image:active {
+            opacity: 0.7;
+        }
+
+        .form-section {
+            background-color: rgb(155, 169, 152);
+            width: 100vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), 
+                        transform 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .form-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .form-wave-top, .form-wave-bottom {
+            width: 100%;
+            overflow: hidden;
+            line-height: 0;
+        }
+
+        .form-wave-top svg, .form-wave-bottom svg {
+            display: block;
+            width: 100%;
+            height: 20px;
+        }
+
+        .form-wave-bottom {
+            transform: rotate(180deg);
+        }
+
+        .form-container {
+            max-width: 550px;
+            margin: 0 auto;
+            background-color: rgb(155, 169, 152);
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            font-family: inherit;
+        }
+
+        .form-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: rgb(244, 241, 234);
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: rgb(244, 241, 234);
+            margin-bottom: 1.8rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .form-group {
+            margin-bottom: 1.3rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: rgb(244, 241, 234);
+            font-size: 0.9rem;
+        }
+
+        .required-star {
+            color: #ffcccc;
+            margin-left: 3px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 1px solid rgba(244, 241, 234, 0.3);
+            border-radius: 1.2rem;
+            font-size: 1rem;
+            font-family: inherit;
+            background: #fefcf8;
+            transition: border 0.2s;
+            color: #3d3528;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: rgb(244, 241, 234);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.3rem;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: normal;
+            margin-bottom: 0;
+            color: rgb(244, 241, 234);
+        }
+
+        .radio-group input {
+            width: auto;
+            width: 18px;
+            height: 18px;
+        }
+
+        .guests-other-field {
+            margin-top: 0.8rem;
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: rgb(244, 241, 234);
+            color: rgb(155, 169, 152);
+            border: none;
+            border-radius: 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+
+        .submit-btn:hover {
+            background: #e8e5dc;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .message-status {
+            margin-top: 1.2rem;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .message-status.success {
+            background: #e6f0e6;
+            color: #2d6a2d;
+            display: block;
+        }
+
+        .message-status.error {
+            background: #ffe6e5;
+            color: #b33;
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.7rem;
+            color: #c2b49c;
+            background: rgb(244, 241, 234);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="blocks-container">
+    <!-- БЛОК 1 -->
+    <div class="block" id="block1">
+        <img class="block-image" src="block1.PNG" alt=""
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%23e6dfd0%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 text-anchor=%27middle%27 fill=%27%2366553c%27%3Eblock1.png%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <div class="block" id="block2">
+        <img class="block-image" src="block2.PNG" alt=""
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%23e6dfd0%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 text-anchor=%27middle%27 fill=%27%2366553c%27%3Eblock2.png%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <div class="block" id="block3">
+        <img class="block-image" src="block3.PNG" alt=""
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%23e6dfd0%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 text-anchor=%27middle%27 fill=%27%2366553c%27%3Eblock3.png%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <!-- БЛОК 4 (с фоном и волнами) -->
+    <div class="full-width-wave" id="block4wrapper">
+        <div class="wave-top">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+        <div class="wave-content">
+            <img class="block-image" src="block4.PNG" alt=""
+                 onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%239ba998%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 fill=%27%23fff%27%3Eblock4.png%3C/text%3E%3C/svg%3E'">
+        </div>
+        <div class="wave-bottom">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- БЛОК 5 -->
+    <div class="block" id="block5">
+        <img class="block-image" src="block5.PNG" alt=""
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%23e6dfd0%27/%3E%3Ctext x=%2750%25%27 y=%2735%25%27 font-size=%2720%27 fill=%27%2366553c%27%3EУважаемые Ариана, Иван и Артём%3C/text%3E%3Ctext x=%2750%25%27 y=%2755%25%27 font-size=%2718%27 fill=%27%2366553c%27%3Eмы приглашаем Вас разделить с нами%3C/text%3E%3Ctext x=%2750%25%27 y=%2775%25%27 font-size=%2718%27 fill=%27%2366553c%27%3Eрадостный день, в котором мы станем семьёй%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <!-- БЛОК 6 (с фоном как у 4) -->
+    <div class="full-width-wave" id="block6wrapper">
+        <div class="wave-top">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+        <div class="wave-content">
+            <img class="block-image" src="block6.png" alt=""
+                 onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%239ba998%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 fill=%27%23fff%27%3Eblock6.png%3C/text%3E%3C/svg%3E'">
+        </div>
+        <div class="wave-bottom">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- БЛОК 7 (обычный) -->
+    <div class="block" id="block7">
+        <img class="block-image" src="block7.PNG" alt=""
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%23e6dfd0%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 fill=%27%2366553c%27%3Eblock7.png%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <!-- БЛОК 8 (с фоном + кликабельный) -->
+    <div class="full-width-wave" id="block8wrapper">
+        <div class="wave-top">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+        <div class="wave-content">
+            <img class="block-image clickable-image" src="block8.png" alt="Ресторан Тулака 12а"
+                 onclick="window.open('https://yandex.ru/maps/?text=Волгоград, ул. Тулака 12А', '_blank')"
+                 onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%239ba998%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 fill=%27%23fff%27%3Eblock8.png%3C/text%3E%3C/svg%3E'">
+        </div>
+        <div class="wave-bottom">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- БЛОК 9 (обычный) -->
+    <div class="block" id="block9">
+        <img class="block-image" src="block9.PNG" alt=""
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 800 600%27%3E%3Crect width=%27800%27 height=%27600%27 fill=%27%23e6dfd0%27/%3E%3Ctext x=%2750%25%27 y=%2745%25%27 font-size=%2724%27 fill=%27%2366553c%27%3Eblock9.png%3C/text%3E%3C/svg%3E'">
+    </div>
+
+    <!-- АНКЕТА С ОБЯЗАТЕЛЬНЫМ ПОЛЕМ -->
+    <div class="form-section" id="formSection">
+        <div class="form-wave-top">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+        <div class="form-container">
+            <div class="form-title">Анкета гостя</div>
+            <div class="form-subtitle">Пожалуйста, подтвердите своё присутствие</div>
+            
+            <form id="guestForm">
+                <div class="form-group">
+                    <label>Ваше имя <span class="required-star">*</span></label>
+                    <input type="text" id="name" required placeholder="Как к вам обращаться?">
+                </div>
+                
+                <div class="form-group">
+                    <label>Сможете ли быть? <span class="required-star">*</span></label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="attending" value="Да, обязательно буду!"> Да, обязательно буду!</label>
+                        <label><input type="radio" name="attending" value="Возможно, уточню позже"> Возможно, уточню позже</label>
+                        <label><input type="radio" name="attending" value="К сожалению, нет"> К сожалению, нет</label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Сколько гостей с вами?</label>
+                    <select id="guestsCountSelect">
+                        <option value="1">Только я</option>
+                        <option value="2">2 человека</option>
+                        <option value="3">3 человека</option>
+                        <option value="4">4 человек</option>
+                        <option value="other">Другое</option>
+                    </select>
+                    <div id="guestsOtherField" class="guests-other-field">
+                        <input type="text" id="guestsOtherInput" placeholder="Укажите количество гостей">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Пожелания или комментарий</label>
+                    <textarea id="comment" placeholder="Например, чтобы вы выпили... "></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Отправить ответ</button>
+                <div id="statusMessage" class="message-status"></div>
+            </form>
+        </div>
+        <div class="form-wave-bottom">
+            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M0,64.6c0,0,48-38.7,150-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c102,0,150,38.7,250,38.7c100,0,148-38.7,250-38.7c52,0,78,19.5,100,30.7V0H0V64.6z" fill="rgb(244, 241, 234)"></path>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<footer>
+    Kirvalidze family • 08.08.2026
+</footer>
+
+<script>
+    const BOT_TOKEN = '8803929035:AAEi2DeOI_r5lBzwR_jhSc_BGJQTEfAHL64';
+    const CHAT_ID = '1104954120';
+    
+    const guestsSelect = document.getElementById('guestsCountSelect');
+    const guestsOtherField = document.getElementById('guestsOtherField');
+    
+    guestsSelect.addEventListener('change', function() {
+        if (this.value === 'other') {
+            guestsOtherField.style.display = 'block';
+        } else {
+            guestsOtherField.style.display = 'none';
+        }
+    });
+    
+    async function sendToTelegram(message) {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        const payload = {
+            chat_id: CHAT_ID,
+            text: message,
+            parse_mode: 'HTML'
+        };
+        
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            return data.ok === true;
+        } catch (error) {
+            console.error('Ошибка отправки:', error);
+            return false;
+        }
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function getGuestsCount() {
+        const selectValue = guestsSelect.value;
+        if (selectValue === 'other') {
+            const otherValue = document.getElementById('guestsOtherInput').value.trim();
+            return otherValue || 'не указано';
+        }
+        return guestsSelect.options[guestsSelect.selectedIndex].text;
+    }
+    
+    function formatMessage(formData) {
+        const now = new Date();
+        const dateStr = now.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        
+        let attendingText = formData.attending || 'Не указано';
+        let message = `НОВЫЙ ГОСТЬ\n\n`;
+        message += `Имя: ${escapeHtml(formData.name)}\n`;
+        message += `Ответ: ${escapeHtml(attendingText)}\n`;
+        message += `Количество гостей: ${escapeHtml(formData.guestsCount)}\n`;
+        if (formData.comment && formData.comment.trim() !== '') {
+            message += `Пожелание: ${escapeHtml(formData.comment)}\n`;
+        }
+        message += `Время: ${dateStr}\n`;
+        message += `————————————\nСпасибо за ответ!`;
+        return message;
+    }
+    
+    const form = document.getElementById('guestForm');
+    const statusDiv = document.getElementById('statusMessage');
+    
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('name').value.trim();
+        if (!name) {
+            statusDiv.className = 'message-status error';
+            statusDiv.textContent = 'Пожалуйста, укажите ваше имя';
+            setTimeout(() => {
+                statusDiv.className = 'message-status';
+                statusDiv.textContent = '';
+            }, 3000);
+            return;
+        }
+        
+        // Проверка обязательного поля "Сможете ли быть?"
+        const attendingRadio = document.querySelector('input[name="attending"]:checked');
+        if (!attendingRadio) {
+            statusDiv.className = 'message-status error';
+            statusDiv.textContent = 'Пожалуйста, выберите вариант "Сможете ли быть?"';
+            setTimeout(() => {
+                statusDiv.className = 'message-status';
+                statusDiv.textContent = '';
+            }, 3000);
+            return;
+        }
+        
+        const attending = attendingRadio.value;
+        const guestsCount = getGuestsCount();
+        const comment = document.getElementById('comment').value.trim();
+        
+        const formData = {
+            name: name,
+            attending: attending,
+            guestsCount: guestsCount,
+            comment: comment
+        };
+        
+        statusDiv.className = 'message-status';
+        statusDiv.textContent = 'Отправка...';
+        statusDiv.style.display = 'block';
+        
+        const message = formatMessage(formData);
+        const success = await sendToTelegram(message);
+        
+        if (success) {
+            statusDiv.className = 'message-status success';
+            statusDiv.textContent = 'Спасибо! Ваш ответ отправлен в Telegram';
+            form.reset();
+            guestsOtherField.style.display = 'none';
+            guestsSelect.value = '1';
+        } else {
+            statusDiv.className = 'message-status error';
+            statusDiv.textContent = 'Ошибка отправки. Попробуйте позже или проверьте интернет';
+        }
+        
+        setTimeout(() => {
+            if (statusDiv.className !== 'message-status') {
+                statusDiv.className = 'message-status';
+                statusDiv.textContent = '';
+            }
+        }, 5000);
+    });
+    
+    function isElementVisible(el, offset = 100) {
+        const rect = el.getBoundingClientRect();
+        const windowHeight = window.innerHeight;
+        return rect.top < windowHeight - offset && rect.bottom > offset;
+    }
+    
+    function updateVisibility() {
+        document.querySelectorAll('.block').forEach(block => {
+            if (isElementVisible(block, 80)) {
+                block.classList.add('visible');
+            } else {
+                block.classList.remove('visible');
+            }
+        });
+        
+        document.querySelectorAll('.full-width-wave').forEach(wrapper => {
+            if (isElementVisible(wrapper, 80)) {
+                wrapper.classList.add('visible');
+            } else {
+                wrapper.classList.remove('visible');
+            }
+        });
+        
+        const formSection = document.querySelector('.form-section');
+        if (formSection) {
+            if (isElementVisible(formSection, 80)) {
+                formSection.classList.add('visible');
+            } else {
+                formSection.classList.remove('visible');
+            }
+        }
+    }
+    
+    window.addEventListener('load', updateVisibility);
+    window.addEventListener('scroll', updateVisibility);
+    window.addEventListener('resize', updateVisibility);
+    window.addEventListener('touchmove', updateVisibility);
+    document.addEventListener('DOMContentLoaded', updateVisibility);
+</script>
+</body>
+</html>
